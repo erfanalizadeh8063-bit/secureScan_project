@@ -67,3 +67,15 @@ Stop with `docker compose --profile dev down`. Do not add `--volumes` unless del
 ## Security validation
 
 The consolidated security workflow includes CodeQL, Cargo Audit, dependency validation, and container scanning. Successful builds and security tools reduce risk but do not prove that the application or a scanned target is secure.
+
+### Deferred Rust advisories
+
+`cargo audit` currently fails on three known advisories that require dedicated
+migration work rather than compatible lockfile updates:
+
+- `RUSTSEC-2026-0258`: `h2` 0.3 is retained through the current Actix dependency line.
+- `RUSTSEC-2023-0071`: RSA 0.9.9 is recorded through SQLx's optional dependency graph and has no fixed release.
+- `RUSTSEC-2024-0363`: SQLx 0.7.4 requires a migration to SQLx 0.8.1 or newer.
+
+These findings are deferred, not suppressed or ignored. The security workflow
+continues to report them until the required dependency migrations are completed.
