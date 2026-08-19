@@ -4,8 +4,8 @@ This checklist documents the manual steps to configure Render and GitHub to depl
 
 1) Create services on Render
    - Import `render.yaml` in the Render dashboard or create services manually.
-     - Service 1 (Docker web): `securascan-back` — Dockerfile: `secureScan_Back/Dockerfile.backend`, health check path `/healthz`.
-     - Service 2 (Static site): `securascan-front` — build command: `cd secureScan_Front && npm ci && npm run build`, publish path: `secureScan_Front/dist`.
+     - Service 1 (Docker web): `securascan-back` — Dockerfile: `backend/Dockerfile.backend`, health check path `/healthz`.
+     - Service 2 (Static site): `securascan-front` — build command: `cd frontend && npm ci && npm run build`, publish path: `frontend/dist`.
 
 2) Add GitHub repository secrets
    - `RENDER_API_KEY` — API key with deploy permissions.
@@ -35,15 +35,15 @@ This document lists the Render deployment configuration and post-deploy verifica
 
 ## Services (Render)
 - Backend (web, Docker)
-  - dockerfilePath: `./secureScan_Back/Dockerfile.backend`
-  - dockerContext: `./secureScan_Back`
+  - dockerfilePath: `./backend/Dockerfile.backend`
+  - dockerContext: `./backend`
   - healthCheckPath: `/healthz`
   - autoDeploy: `true`
   - required env (recommended): `RUST_LOG=info`
 
 - Frontend (static site)
-  - buildCommand: `cd secureScan_Front && npm ci && npm run build`
-  - staticPublishPath: `secureScan_Front/dist`
+  - buildCommand: `cd frontend && npm ci && npm run build`
+  - staticPublishPath: `frontend/dist`
   - autoDeploy: `true`
 
 ## Post-deploy environment variables (set after both services are live)
@@ -80,7 +80,7 @@ curl -i http://localhost:3000/healthz           # frontend smoke (maps host:3000
 curl -i http://localhost:3000/api/healthz       # frontend proxy to backend (if configured)
 
 # Alternative: build and run frontend image locally
-docker build -f secureScan_Front/Dockerfile.frontend secureScan_Front --tag secfront
+docker build -f frontend/Dockerfile.frontend frontend --tag secfront
 docker run -p 3000:10000 secfront
 curl -I http://localhost:3000/healthz
 ```

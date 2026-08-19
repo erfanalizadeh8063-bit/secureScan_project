@@ -22,14 +22,14 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            secureScan_Back/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('secureScan_Back/Cargo.lock') }}
+            backend/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('backend/Cargo.lock') }}
 
       - name: Cache npm
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('secureScan_Front/package-lock.json') }}
+          key: ${{ runner.os }}-npm-${{ hashFiles('frontend/package-lock.json') }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -44,12 +44,12 @@ jobs:
 
       - name: Build backend
         run: |
-          cd secureScan_Back
+          cd backend
           cargo build --release
 
       - name: Build frontend
         run: |
-          cd secureScan_Front
+          cd frontend
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npm run build
 
@@ -64,6 +64,6 @@ jobs:
         run: |
           IMAGE=ghcr.io/${{ github.repository }}/securascan
           TAG_SHA=${{ github.sha }}
-          docker build -f secureScan_Back/Dockerfile.backend -t $IMAGE:latest -t $IMAGE:$TAG_SHA .
+          docker build -f backend/Dockerfile.backend -t $IMAGE:latest -t $IMAGE:$TAG_SHA .
           docker push $IMAGE:latest
           docker push $IMAGE:$TAG_SHA

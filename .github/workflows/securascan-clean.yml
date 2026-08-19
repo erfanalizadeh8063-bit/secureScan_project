@@ -32,7 +32,7 @@ jobs:
 
       - name: Run cargo-audit
         run: |
-          cd secureScan_Back
+          cd backend
           cargo audit || true
 
   build:
@@ -48,12 +48,12 @@ jobs:
 
       - name: Build backend
         run: |
-          cd secureScan_Back
+          cd backend
           cargo build --release
 
       - name: Run backend tests
         run: |
-          cd secureScan_Back
+          cd backend
           cargo test --release
 
       - name: Setup Node
@@ -63,7 +63,7 @@ jobs:
 
       - name: Build frontend
         run: |
-          cd secureScan_Front
+          cd frontend
           npm ci
           if [ -z "$VITE_API_BASE" ]; then export VITE_API_BASE="https://securascan-back-dd57.onrender.com"; fi
           npm run build

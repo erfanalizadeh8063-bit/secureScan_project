@@ -1,0 +1,69 @@
+# Testing and validation
+
+These commands document the current validation process; they do not imply complete test coverage.
+
+## Backend
+
+```bash
+cd backend
+cargo test --all --release
+```
+
+Additional checks:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo build --release
+```
+
+Important areas for future coverage include error handling, authentication, persistence, queue transitions, and safe target validation.
+
+The current unit-test foundation covers URL normalization and the pure HTML/header analysis helper. These tests require no database, network access, or Docker environment. Database-backed API behavior and outbound-request behavior still need integration coverage.
+
+## Frontend
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+The production build runs TypeScript compilation and Vite bundling. The frontend does not currently define a unit-test command.
+
+### Dependency audit status
+
+The current Vite 5 and React Router 6 dependency tree has four accepted audit
+findings (three moderate and one high). Available automated remediations require
+breaking upgrades to Vite 8 and React Router 7, so these findings are deferred
+technical debt pending a dedicated migration and regression-testing phase. Do
+not use `npm audit fix --force` as a routine cleanup step.
+
+## Docker
+
+```bash
+docker compose config
+docker compose --profile dev up --build
+```
+
+Expected endpoints:
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:7001`
+- Health: `http://localhost:7001/healthz`
+- API health: `http://localhost:7001/api/health`
+
+Stop with `docker compose --profile dev down`. Do not add `--volumes` unless deleting local database data is intentional.
+
+## Manual smoke test
+
+1. Confirm the frontend and health endpoints load.
+2. Register or log in.
+3. Submit a URL that you own or are authorized to test.
+4. Confirm its status progresses and the result persists.
+5. Confirm history and detail views display the record.
+6. Confirm invalid URLs are rejected.
+
+## Security validation
+
+The consolidated security workflow includes CodeQL, Cargo Audit, dependency validation, and container scanning. Successful builds and security tools reduce risk but do not prove that the application or a scanned target is secure.

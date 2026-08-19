@@ -3,8 +3,8 @@ services:
     name: securascan-back
     env: docker
     plan: free
-    dockerfilePath: ./secureScan_Back/Dockerfile.backend
-    dockerContext: ./secureScan_Back
+    dockerfilePath: ./backend/Dockerfile.backend
+    dockerContext: ./backend
     autoDeploy: true
     healthCheckPath: /healthz
     envVars:
@@ -17,6 +17,6 @@ services:
     name: securascan-front
     env: docker
     plan: free
-    dockerfilePath: ./secureScan_Front/Dockerfile.frontend
-    dockerContext: ./secureScan_Front
+    dockerfilePath: ./frontend/Dockerfile.frontend
+    dockerContext: ./frontend
     autoDeploy: true

@@ -1,24 +1,33 @@
 ﻿# --- Rust / Cargo ---
-secureScan_Back/target/
+backend/target/
 **/target/
 
 # --- Backend env files ---
 .env
 *.env
 .env.*
+!**/.env.example
+!**/.env.sample
 
 # --- Frontend (Vite / React / TypeScript) ---
-secureScan_Front/node_modules/
-secureScan_Front/dist/
-secureScan_Front/tsconfig.tsbuildinfo
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
 
 # پوشش کلی برای پروژه‌های فرانت
 **/node_modules/
 **/dist/
 **/tsconfig.tsbuildinfo
+**/coverage/
+**/.vite/
+**/.cache/
 
 # --- VSCode ---
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
 
 # --- Logs ---
 *.log
@@ -26,8 +35,23 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+*.tmp
+*.temp
+.nyc_output/
+lcov.info
+
+# Local review notes
+docs/daily_reports/
+docs/daily_reviews/
 
 # --- Archives / binaries ---
+*.patch
+*.bin
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
 *.zip
 *.tar
 *.tar.gz
@@ -38,3 +62,4 @@ pnpm-debug.log*
 # --- OS junk files ---
 .DS_Store
 Thumbs.db
+Desktop.ini
