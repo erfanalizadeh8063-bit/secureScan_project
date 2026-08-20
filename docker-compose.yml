@@ -1,9 +1,10 @@
 services:
-  # ---------- PROD (no profile so `docker compose up` works) ----------
+  # ---------- PROD-LIKE IMAGE BUILDS (explicit profile only) ----------
   backend:
+    profiles: ["prod"]
     image: securescan-backend:glibc
     build:
-      context: ./secureScan_Back
+      context: ./backend
       dockerfile: Dockerfile.backend
     container_name: securescan-back
     ports:
@@ -20,8 +21,9 @@ services:
       retries: 5
 
   frontend:
+    profiles: ["prod"]
     build:
-      context: ./secureScan_Front
+      context: ./frontend
       dockerfile: Dockerfile.frontend
       args:
         # Local API base for the frontend build
@@ -55,7 +57,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     volumes:
-      - ./secureScan_Back:/app
+      - ./backend:/app
       - cargo_target:/app/target
       - cargo_registry:/usr/local/cargo/registry
       - cargo_git:/usr/local/cargo/git
@@ -76,7 +78,7 @@ services:
           # Force a Linux PATH no matter what the host injects
           export PATH="/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
           echo "=== backend-dev boot ==="
-          echo "PATH=$PATH"
+          echo "PATH=$$PATH"
 
           # Call cargo via absolute path (extra safety)
           /usr/local/cargo/bin/cargo --version
@@ -94,7 +96,7 @@ services:
     profiles: ["dev"]
     restart: unless-stopped
     volumes:
-      - ./secureScan_Front:/app
+      - ./frontend:/app
       # Keep node_modules inside Docker volume (do NOT mount Windows node_modules)
       - node_modules:/app/node_modules
       - node_cache:/root/.npm

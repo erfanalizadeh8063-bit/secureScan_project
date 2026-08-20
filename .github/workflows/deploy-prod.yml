@@ -1,8 +1,6 @@
 name: SecuraScan Production Deploy
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +25,7 @@ jobs:
 
       - name: Build backend (release)
         run: |
-          cd secureScan_Back
+          cd backend
           cargo build --release
           echo "✅ Backend built successfully."
 
@@ -38,7 +36,7 @@ jobs:
 
       - name: Build frontend
         run: |
-          cd secureScan_Front
+          cd frontend
           npm ci
           if [ -z "$VITE_API_BASE" ]; then export VITE_API_BASE="${{ secrets.RENDER_BACKEND_URL }}"; fi
           npm run build

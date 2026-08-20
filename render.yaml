@@ -3,9 +3,9 @@ services:
     name: securascan-back
     env: docker
     plan: free
-    dockerfilePath: ./secureScan_Back/Dockerfile.backend
-    dockerContext: ./secureScan_Back
-    autoDeploy: true
+    dockerfilePath: ./backend/Dockerfile.backend
+    dockerContext: ./backend
+    autoDeploy: false
     healthCheckPath: /healthz
     envVars:
       - key: RUST_LOG
@@ -17,6 +17,6 @@ services:
     name: securascan-front
     env: docker
     plan: free
-    dockerfilePath: ./secureScan_Front/Dockerfile.frontend
-    dockerContext: ./secureScan_Front
-    autoDeploy: true
+    dockerfilePath: ./frontend/Dockerfile.frontend
+    dockerContext: ./frontend
+    autoDeploy: false
