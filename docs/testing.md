@@ -70,12 +70,20 @@ The consolidated security workflow includes CodeQL, Cargo Audit, dependency vali
 
 ### Deferred Rust advisories
 
-`cargo audit` currently fails on three known advisories that require dedicated
-migration work rather than compatible lockfile updates:
+The backend has been migrated to SQLx 0.8.6 with explicit PostgreSQL-only
+features. The migration was validated with formatting, release build, release
+tests, dependency-tree inspection, and `cargo audit`. Database-backed behavior
+still requires a reachable local PostgreSQL instance for integration testing.
+
+`cargo audit` continues to report two known upstream advisories that require
+dedicated dependency work rather than compatible lockfile updates:
 
 - `RUSTSEC-2026-0258`: `h2` 0.3 is retained through the current Actix dependency line.
 - `RUSTSEC-2023-0071`: RSA 0.9.9 is recorded through SQLx's optional dependency graph and has no fixed release.
-- `RUSTSEC-2024-0363`: SQLx 0.7.4 requires a migration to SQLx 0.8.1 or newer.
 
 These findings are deferred, not suppressed or ignored. The security workflow
 continues to report them until the required dependency migrations are completed.
+
+The audit also emits non-failing warnings for unmaintained `fxhash` through
+`scraper` (`RUSTSEC-2025-0057`) and `rand` 0.8.5 through transitive build/runtime
+dependencies (`RUSTSEC-2026-0097`). These remain visible for upstream tracking.
