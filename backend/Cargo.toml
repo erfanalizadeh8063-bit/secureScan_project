@@ -33,7 +33,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 futures-util = "0.3"
 
 # --- Web & parsing ---
-reqwest = { version = "0.12.23", features = ["json", "gzip", "default-tls"] }
+reqwest = { version = "0.12.23", features = ["json", "gzip", "default-tls", "stream"] }
 scraper = "0.24"
 url = "2"
 time = "0.3"

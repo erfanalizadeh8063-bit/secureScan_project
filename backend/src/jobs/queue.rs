@@ -59,7 +59,7 @@ pub fn start_workers_db(pool: DbPool, mut rx: mpsc::Receiver<ScanJob>, concurren
             let pool_cloned = pool.clone();
 
             tokio::spawn(async move {
-                tracing::info!("Worker: starting scan {} -> {}", job.id, job.target);
+                tracing::info!(scan_id = %job.id, "worker starting scan");
 
                 // 1) mark as running in DB
                 if let Err(e) =
@@ -141,8 +141,8 @@ pub fn start_workers_db(pool: DbPool, mut rx: mpsc::Receiver<ScanJob>, concurren
                             }
                         }
                     }
-                    Err(err) => {
-                        tracing::error!("Worker: scan {} failed: {}", job.id, err);
+                    Err(_) => {
+                        tracing::error!(scan_id = %job.id, "scan request failed");
                         let _ =
                             scans_repo::update_scan_status(&pool_cloned, job.id, "failed").await;
                     }

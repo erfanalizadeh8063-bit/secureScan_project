@@ -30,15 +30,19 @@ The Actix Web backend exposes health, readiness, authentication, scan, and webho
 - `GET /api/scans` — list scan records
 - `GET /api/scans/{id}` — retrieve a scan and its latest result
 
-A legacy `POST /scan` mock endpoint remains for early-beta compatibility and does not run the HTTP analyzer.
-
 ### Queue and workers
 
 A bounded Tokio MPSC channel receives scan jobs. Workers run under a semaphore, update scan status, call the analyzer, store results, and mark each job completed or failed.
 
 ### HTTP analyzer
 
-Reqwest performs a bounded HTTP GET with a timeout and redirect limit. The analyzer records status and headers, then checks HTTPS usage, selected security headers, forms, and generator metadata. It does not crawl, exploit vulnerabilities, detect CVEs, grade TLS, or provide complete OWASP coverage.
+Reqwest performs an HTTP GET with a timeout, redirect limit, and response-body
+limit. Before the initial request and every redirect, the backend resolves the
+destination and rejects loopback, private, link-local, multicast, unspecified,
+and common cloud-metadata targets. The analyzer records status and headers,
+then checks HTTPS usage, selected security headers, forms, and generator
+metadata. It does not crawl, exploit vulnerabilities, detect CVEs, grade TLS,
+or provide complete OWASP coverage.
 
 ### Persistence
 
@@ -70,8 +74,15 @@ sequenceDiagram
 
 The browser, backend, database, deployment provider, and target are separate trust boundaries. Submitted URLs and remote responses are untrusted.
 
-Before unrestricted public operation, SecuraScan needs stronger controls for private-network access, cloud metadata endpoints, DNS rebinding, redirect abuse, oversized responses, repeated requests, and slow targets. Logs must avoid credentials and sensitive request data.
+Application-level destination checks reduce straightforward SSRF, redirect,
+and oversized-response risks. DNS rebinding remains possible because validation
+and connection establishment are separate operations. An unrestricted public
+deployment still needs network-level egress restrictions, authentication, rate
+limits, quotas, and monitoring. Logs must avoid credentials and sensitive
+request data.
 
 ## Deployment
 
-The repository contains Docker, Nginx, GitHub Actions, and Render configuration. Several deployment workflows overlap and are scheduled for a later review; Phase 1 does not change deployment behavior.
+The repository contains Docker, Nginx, GitHub Actions, and Render configuration.
+Production deployment is manual: Render automatic deployment is disabled and
+the production deployment workflow uses `workflow_dispatch` only.

@@ -61,10 +61,6 @@ function riskFromFindingsCount(n: number) {
 export default function LiveScan() {
   // --- form ---
   const [target, setTarget] = useState("https://example.com");
-  const [quickScan, setQuickScan] = useState(true);
-  const [includeSubdomains, setIncludeSubdomains] = useState(false);
-  const [techFingerprint, setTechFingerprint] = useState(true);
-  const [depth, setDepth] = useState<number>(1);
 
   // --- state ---
   const [phase, setPhase] = useState<ScanPhase>("idle");
@@ -149,26 +145,9 @@ export default function LiveScan() {
       if (!normalized) throw new Error("Target URL is required.");
       safeUrlCheck(normalized);
 
-      // show options in logs (like screenshot)
-      addLog(
-        "info",
-        `Options → quick=${quickScan}, subdomains=${includeSubdomains}, fingerprint=${techFingerprint}, depth=${depth}`
-      );
-
       setPhase("starting");
 
-      // Be tolerant: backend might accept url / target_url / targetUrl
-      const payload = {
-        url: normalized,
-        target_url: normalized,
-        targetUrl: normalized,
-        options: {
-          quick: quickScan,
-          subdomains: includeSubdomains,
-          fingerprint: techFingerprint,
-          depth,
-        },
-      };
+      const payload = { url: normalized };
 
       const res = await fetch(`${apiBaseText}/api/scans`, {
         method: "POST",
@@ -245,7 +224,7 @@ export default function LiveScan() {
         <div className="rounded-3xl border border-gray-800 bg-gradient-to-b from-gray-950/70 to-gray-950/40 p-10 shadow-2xl">
           <h1 className="text-5xl font-bold tracking-tight text-white">Website Security Scanner</h1>
           <p className="mt-3 text-lg text-gray-400">
-            Enter a website URL to run a quick security scan.
+            Analyze one HTTP response for security headers and basic page signals.
           </p>
         </div>
 
@@ -262,51 +241,9 @@ export default function LiveScan() {
               className="mt-3 w-full rounded-2xl border border-gray-700 bg-gray-50 px-5 py-4 text-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/40"
             />
 
-            <div className="mt-6 grid grid-cols-2 gap-6">
-              <label className="flex items-center gap-3 text-gray-200">
-                <input
-                  type="checkbox"
-                  checked={quickScan}
-                  onChange={(e) => setQuickScan(e.target.checked)}
-                  className="h-4 w-4"
-                />
-                <span className="text-base">Quick scan</span>
-              </label>
-
-              <label className="flex items-center gap-3 text-gray-200">
-                <input
-                  type="checkbox"
-                  checked={includeSubdomains}
-                  onChange={(e) => setIncludeSubdomains(e.target.checked)}
-                  className="h-4 w-4"
-                />
-                <span className="text-base">Include subdomains</span>
-              </label>
-
-              <label className="flex items-center gap-3 text-gray-200">
-                <input
-                  type="checkbox"
-                  checked={techFingerprint}
-                  onChange={(e) => setTechFingerprint(e.target.checked)}
-                  className="h-4 w-4"
-                />
-                <span className="text-base">Tech fingerprint</span>
-              </label>
-
-              <div className="flex items-center justify-between gap-4">
-                <div className="text-base text-gray-200">
-                  <div className="leading-tight">Crawler</div>
-                  <div className="leading-tight">depth</div>
-                </div>
-                <input
-                  type="number"
-                  min={0}
-                  max={10}
-                  value={depth}
-                  onChange={(e) => setDepth(Number(e.target.value))}
-                  className="w-20 rounded-xl border border-gray-700 bg-gray-50 px-3 py-2 text-center text-gray-900"
-                />
-              </div>
+            <div className="mt-5 rounded-2xl border border-gray-800 bg-black/20 p-4 text-sm text-gray-400">
+              Current scope: one URL and one HTTP response. Crawling, subdomain
+              discovery, and configurable scan profiles are planned features.
             </div>
 
             <div className="mt-8 flex items-center justify-between gap-4">
@@ -391,15 +328,15 @@ export default function LiveScan() {
 
           <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
             <div className="rounded-2xl border border-gray-800 bg-black/20 p-5">
-              <div className="text-sm text-gray-400">Links</div>
-              <div className="mt-2 text-3xl font-bold text-white">0</div>
+              <div className="text-sm text-gray-400">Scope</div>
+              <div className="mt-2 text-3xl font-bold text-white">1 page</div>
               <div className="mt-2 text-xs text-gray-500">
-                (Placeholder) Enable crawler output to populate links.
+                Crawling and subdomain discovery are planned.
               </div>
             </div>
 
             <div className="rounded-2xl border border-gray-800 bg-black/20 p-5">
-              <div className="text-sm text-gray-400">Vulns</div>
+              <div className="text-sm text-gray-400">Findings</div>
               <div className="mt-2 text-3xl font-bold text-white">{findings.length}</div>
               <div className="mt-2 text-xs text-gray-500">Based on findings reported by the backend.</div>
             </div>

@@ -19,7 +19,11 @@ cargo build --release
 
 Important areas for future coverage include error handling, authentication, persistence, queue transitions, and safe target validation.
 
-The current unit-test foundation covers URL normalization and the pure HTML/header analysis helper. These tests require no database, network access, or Docker environment. Database-backed API behavior and outbound-request behavior still need integration coverage.
+The current unit-test foundation covers URL normalization, HTML/header analysis,
+blocked hostnames, and blocked IP ranges. These tests require no database,
+external network access, or Docker environment. Database-backed API behavior,
+DNS rebinding behavior, redirects, and outbound-request behavior still need
+integration coverage.
 
 ## Frontend
 
@@ -43,7 +47,7 @@ not use `npm audit fix --force` as a routine cleanup step.
 
 ```bash
 docker compose config
-docker compose --profile dev up --build
+docker compose --profile dev up --build postgres-dev backend-dev frontend-dev
 ```
 
 Expected endpoints:

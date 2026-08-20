@@ -5,7 +5,7 @@ services:
     plan: free
     dockerfilePath: ./backend/Dockerfile.backend
     dockerContext: ./backend
-    autoDeploy: true
+    autoDeploy: false
     healthCheckPath: /healthz
     envVars:
       - key: RUST_LOG
@@ -19,4 +19,4 @@ services:
     plan: free
     dockerfilePath: ./frontend/Dockerfile.frontend
     dockerContext: ./frontend
-    autoDeploy: true
+    autoDeploy: false

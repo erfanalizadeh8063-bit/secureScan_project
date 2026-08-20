@@ -88,8 +88,7 @@ export const Api = {
   startScan: (url: string) =>
     http<{ id?: string; scan_id?: string; status?: string }>("/api/scans", {
       method: "POST",
-      // backend currently accepts {url}; keep compatibility by sending both
-      body: JSON.stringify({ url, target_url: url }),
+      body: JSON.stringify({ url }),
     }),
 };
 

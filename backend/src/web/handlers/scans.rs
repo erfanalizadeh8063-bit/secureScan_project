@@ -34,104 +34,46 @@ pub async fn list_scans(pool: web::Data<DbPool>) -> Result<impl Responder, ApiEr
     Ok(HttpResponse::Ok().json(response))
 }
 
-// Minimal mock endpoint for early public Beta.
-// Accepts flexible JSON payloads and returns a fixed mock response.
-#[allow(dead_code)]
 #[derive(Deserialize)]
-pub struct UrlReq {
-    pub url: Option<String>,
-}
-
-#[post("/scan")]
-pub async fn mock_scan(payload: web::Json<serde_json::Value>) -> impl Responder {
-    let url = payload
-        .get("url")
-        .and_then(|v| v.as_str())
-        .unwrap_or("https://example.com");
-    let id = Uuid::new_v4();
-    HttpResponse::Ok().json(json!({
-        "scan_id": id,
-        "status": "mocked",
-        "url": url
-    }))
+pub struct StartScanRequest {
+    #[serde(alias = "target_url", alias = "targetUrl")]
+    pub url: String,
 }
 
 #[post("/api/scans")]
 pub async fn start_scan(
     pool: web::Data<DbPool>,
     queue: web::Data<ScanQueue>,
-    body: String,
+    payload: web::Json<StartScanRequest>,
 ) -> Result<impl Responder, ApiError> {
-    // Log raw request body for debugging.
-    tracing::info!("start_scan raw body: {:?}", body);
-
-    let trimmed = body.trim();
-    let mut target_opt: Option<String> = None;
-
-    // 1) If body looks like JSON (starts with '{'), try to parse JSON first.
-    if trimmed.starts_with('{') {
-        match serde_json::from_str::<serde_json::Value>(trimmed) {
-            Ok(value) => {
-                if let Some(s) = value
-                    .get("target_url")
-                    .or_else(|| value.get("targetUrl"))
-                    .or_else(|| value.get("url"))
-                    .and_then(|v| v.as_str())
-                {
-                    target_opt = Some(s.to_string());
-                }
-            }
-            Err(e) => {
-                // Invalid JSON: log and continue to fallback parsing.
-                tracing::warn!("start_scan json parse error: {}", e);
-            }
-        }
-    }
-
-    // 2) If we still do not have a target, try to extract the first URL substring.
-    if target_opt.is_none() {
-        if let Some(idx) = trimmed.find("http://").or_else(|| trimmed.find("https://")) {
-            let rest = &trimmed[idx..];
-            let end = rest
-                .find(|c: char| c.is_whitespace() || c == '"' || c == '\'' || c == '}')
-                .unwrap_or(rest.len());
-            let url_candidate = &rest[..end];
-            target_opt = Some(url_candidate.to_string());
-        }
-    }
-
-    // If we still cannot find any URL, return BadRequest.
-    let target = target_opt.ok_or_else(|| {
-        ApiError::BadRequest("could not parse target url from request body".into())
-    })?;
-
-    let target_str = target.trim();
+    let target_str = payload.url.trim();
     if target_str.is_empty() {
-        return Err(ApiError::BadRequest("target_url is empty".into()));
+        return Err(ApiError::BadRequest("url is empty".into()));
     }
 
-    // Validate target URL syntax.
-    Url::parse(target_str).map_err(|_| ApiError::BadRequest("invalid target_url".into()))?;
+    let parsed = Url::parse(target_str).map_err(|_| ApiError::BadRequest("invalid url".into()))?;
+    crate::scanner::validate_target_url(&parsed)
+        .await
+        .map_err(|error| ApiError::BadRequest(error.to_string()))?;
 
     // Insert into DB (status starts as 'queued').
     let row = scans_repo::create_scan(pool.get_ref(), target_str)
         .await
         .map_err(|e| ApiError::Internal(e.to_string()))?;
 
-    // Enqueue background worker job (non-blocking). If enqueue fails, log but still return success.
-    match Url::parse(&row.url) {
-        Ok(parsed) => {
-            let job = ScanJob {
-                id: row.id,
-                target: parsed,
-            };
-            if let Err(e) = queue.enqueue(job).await {
-                tracing::error!("failed to enqueue scan job {}: {}", row.id, e);
-            }
+    // Enqueue the job; a failed queue must not leave a successful-looking queued scan.
+    let job = ScanJob {
+        id: row.id,
+        target: parsed,
+    };
+    if let Err(error) = queue.enqueue(job).await {
+        tracing::error!(scan_id = %row.id, %error, "failed to enqueue scan job");
+        if let Err(status_error) =
+            scans_repo::update_scan_status(pool.get_ref(), row.id, "failed").await
+        {
+            tracing::error!(scan_id = %row.id, %status_error, "failed to mark scan as failed");
         }
-        Err(e) => {
-            tracing::error!("created scan row but url parse failed {}: {}", row.url, e);
-        }
+        return Err(ApiError::Internal("scan queue is unavailable".into()));
     }
 
     Ok(HttpResponse::Ok().json(json!({

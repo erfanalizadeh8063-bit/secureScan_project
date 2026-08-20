@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use actix_cors::Cors;
 use actix_web::dev::{ServiceRequest, ServiceResponse, Transform};
 use actix_web::http::header;
@@ -187,8 +185,7 @@ async fn main() -> std::io::Result<()> {
             // 🔐 AUTH ENDPOINTS
             .service(auth_handlers::register)
             .service(auth_handlers::login)
-            // 🔥 FULL SCAN ENDPOINTS
-            .service(web::handlers::scans::mock_scan)
+            // Scan endpoints
             .service(web::handlers::scans::start_scan)
             .service(web::handlers::scans::list_scans)
             .service(web::handlers::scans::get_scan)

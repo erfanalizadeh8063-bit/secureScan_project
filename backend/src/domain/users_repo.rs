@@ -7,7 +7,7 @@ use uuid::Uuid;
 pub async fn find_by_email(pool: &DbPool, email: &str) -> Result<Option<User>, sqlx::Error> {
     let user = sqlx::query_as::<_, User>(
         r#"
-        SELECT id, email, password_hash, created_at
+        SELECT id, password_hash
         FROM users
         WHERE email = $1
         "#,
@@ -25,11 +25,11 @@ pub async fn insert_user(
     email: &str,
     password_hash: &str,
 ) -> Result<Uuid, sqlx::Error> {
-    let user = sqlx::query_as::<_, User>(
+    let user_id = sqlx::query_scalar::<_, Uuid>(
         r#"
         INSERT INTO users (email, password_hash)
         VALUES ($1, $2)
-        RETURNING id, email, password_hash, created_at
+        RETURNING id
         "#,
     )
     .bind(email)
@@ -37,5 +37,5 @@ pub async fn insert_user(
     .fetch_one(pool)
     .await?;
 
-    Ok(user.id)
+    Ok(user_id)
 }

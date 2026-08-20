@@ -1,6 +1,7 @@
 services:
-  # ---------- PROD (no profile so `docker compose up` works) ----------
+  # ---------- PROD-LIKE IMAGE BUILDS (explicit profile only) ----------
   backend:
+    profiles: ["prod"]
     image: securescan-backend:glibc
     build:
       context: ./backend
@@ -20,6 +21,7 @@ services:
       retries: 5
 
   frontend:
+    profiles: ["prod"]
     build:
       context: ./frontend
       dockerfile: Dockerfile.frontend
@@ -76,7 +78,7 @@ services:
           # Force a Linux PATH no matter what the host injects
           export PATH="/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
           echo "=== backend-dev boot ==="
-          echo "PATH=$PATH"
+          echo "PATH=$$PATH"
 
           # Call cargo via absolute path (extra safety)
           /usr/local/cargo/bin/cargo --version

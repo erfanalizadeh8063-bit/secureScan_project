@@ -24,6 +24,10 @@ The current scanner performs limited HTTP analysis. It does not establish that a
 
 ## Deployment considerations
 
-An internet-accessible deployment should not be treated as hardened until it includes controls for private-network targets, DNS rebinding, redirects, request rates, response sizes, concurrency, authentication, logging, and secret management.
+The backend rejects common non-public destinations, checks redirect targets, and
+limits downloaded response bodies. An internet-accessible deployment should
+still not be treated as hardened until network-level egress controls address DNS
+rebinding and it includes request rate limits, authentication, monitoring,
+logging controls, and production secret management.
 
 Repository examples must contain placeholders or local-only credentials. Production secrets belong in the deployment platform's secret store or GitHub Actions secrets, never in source control.

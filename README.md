@@ -20,7 +20,7 @@ The primary MVP flow is implemented:
 4. The worker makes a real HTTP request and applies basic heuristics.
 5. Findings and response metadata are stored and displayed in the UI.
 
-Test coverage, outbound-target hardening, and deployment consolidation remain in progress.
+Test coverage, authentication, and deployment consolidation remain in progress.
 
 ## Features
 
@@ -54,9 +54,11 @@ These are lightweight heuristics. A clean result does not mean that a target is 
 
 SecuraScan does not provide comprehensive vulnerability scanning, penetration testing, CVE detection, TLS grading, site crawling, exploitation, or complete OWASP coverage. The current analyzer evaluates one HTTP response for each submitted target.
 
-A legacy mock endpoint remains for early-beta compatibility. The primary `/api/scans` flow uses the real HTTP analyzer.
-
-Before public unrestricted use, the backend needs stronger defenses against private-network targets, DNS rebinding, redirect abuse, oversized responses, and repeated requests.
+The backend rejects local, private, link-local, and common cloud-metadata targets,
+revalidates redirect destinations, and limits downloaded response bodies. These
+controls reduce SSRF and resource-exhaustion risk but do not eliminate DNS
+rebinding or replace network-level egress controls. Public use also requires
+authentication, rate limits, quotas, and operational monitoring.
 
 ## Architecture
 
@@ -87,7 +89,7 @@ Prerequisites: Git and Docker with Docker Compose.
 ```bash
 git clone https://github.com/erfanalizadeh8063-bit/secureScan_project.git
 cd secureScan_project
-docker compose --profile dev up --build
+docker compose --profile dev up --build postgres-dev backend-dev frontend-dev
 ```
 
 Default development endpoints:
@@ -132,9 +134,8 @@ SecuraScan provides no guarantee that it will identify every security issue. Tre
 ## Roadmap
 
 - Expand unit and integration test coverage
-- Harden outbound target and redirect validation
-- Add rate limits, quotas, and response-size limits
-- Remove or isolate the legacy mock endpoint
+- Strengthen outbound validation with DNS pinning and network-level egress controls
+- Add rate limits, per-user quotas, and operational monitoring
 - Harden CI checks and simplify the remaining deployment workflows
 - Improve structured findings and error reporting
 - Add accessible screenshots and a short demo

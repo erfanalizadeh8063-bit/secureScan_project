@@ -157,7 +157,7 @@ export default function History() {
                   <th className="py-2 pr-3 whitespace-nowrap">Status</th>
                   <th className="py-2 pr-3">Scan ID</th>
                   <th className="py-2 pr-3">Target</th>
-                  <th className="py-2 pr-3">Vulns</th>
+                  <th className="py-2 pr-3">Findings</th>
                   <th className="py-2 pr-3">Started</th>
                   <th className="py-2 pr-3">Finished</th>
                   <th className="py-2 pr-0 text-right">Actions</th>
@@ -301,7 +301,7 @@ function fmtTime(v: any) {
 }
 
 function exportHistoryCSV(rows: ScanItem[]) {
-  const headers = ["id", "status", "target_url", "vulns", "created_at", "finished_at"];
+  const headers = ["id", "status", "target_url", "findings", "created_at", "finished_at"];
   const csvRows = [
     headers.join(","),
     ...rows.map((r) =>
